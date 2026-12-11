@@ -24,22 +24,22 @@ class PacMan:
 
     def update(self, window, walls, vector):
 
-        if not self.dead:
+      
 
-            if self.aligned() and self.free(walls, vector):
-                    self.direction=vector
-            if not self.aligned() or self.free(walls, self.direction):
-                    self.move()
+        if self.aligned() and self.free(walls, vector):
+                self.direction=vector
+        if not self.aligned() or self.free(walls, self.direction):
+                self.move()
 
-            dx,dy=self.direction
-            cx,cy=self.form.center
+        dx,dy=self.direction
+        cx,cy=self.form.center
 
-            t=pygame.time.get_ticks()//40%3*8
-            p1=(cx+dx*20-dy*t, cy+dy*20+dx*t)
-            p2=(cx+dx*20+dy*t, cy+dy*20-dx*t)
+        t=pygame.time.get_ticks()//40%3*8
+        p1=(cx+dx*20-dy*t, cy+dy*20+dx*t)
+        p2=(cx+dx*20+dy*t, cy+dy*20-dx*t)
 
 
-            pygame.draw.ellipse(window, self.color, self.form)
-            pygame.draw.polygon(window, col.BLACK, [(cx,cy),p1,p2])
+        pygame.draw.ellipse(window, self.color, self.form)
+        pygame.draw.polygon(window, col.BLACK, [(cx,cy),p1,p2])
 
         
