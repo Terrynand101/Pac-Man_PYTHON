@@ -9,6 +9,7 @@ class PacMan:
         self.color=col.YELLOW
         self.direction=(-1,0)
         self.score=0
+        self.dead=False
 
     def free(self, walls, w):
         future_pos=self.form.move(w[0]*cg.SIZE, w[1]*cg.SIZE)
@@ -23,19 +24,22 @@ class PacMan:
 
     def update(self, window, walls, vector):
 
-        if self.aligned() and self.free(walls, vector):
-                self.direction=vector
-        if not self.aligned() or self.free(walls, self.direction):
-                self.move()
+        if not self.dead:
 
-        dx,dy=self.direction
-        cx,cy=self.form.center
+            if self.aligned() and self.free(walls, vector):
+                    self.direction=vector
+            if not self.aligned() or self.free(walls, self.direction):
+                    self.move()
 
-        t=pygame.time.get_ticks()//40%3*8
-        p1=(cx+dx*20-dy*t, cy+dy*20+dx*t)
-        p2=(cx+dx*20+dy*t, cy+dy*20-dx*t)
+            dx,dy=self.direction
+            cx,cy=self.form.center
 
-        pygame.draw.ellipse(window, self.color, self.form)
-        pygame.draw.polygon(window, col.BLACK, [(cx,cy),p1,p2])
+            t=pygame.time.get_ticks()//40%3*8
+            p1=(cx+dx*20-dy*t, cy+dy*20+dx*t)
+            p2=(cx+dx*20+dy*t, cy+dy*20-dx*t)
+
+
+            pygame.draw.ellipse(window, self.color, self.form)
+            pygame.draw.polygon(window, col.BLACK, [(cx,cy),p1,p2])
 
         

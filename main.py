@@ -4,6 +4,7 @@ from colors import Color as col
 from map import GameMap 
 from pacman import PacMan
 import random
+from ghost import Ghost, Blinky
 
 def game():
 
@@ -23,6 +24,7 @@ def game():
     map=GameMap(cg.SIZE)
     map.generate_map()
     pac_man=PacMan()
+    blinky=Blinky()
 
     keys={pygame.K_a:(-1,0), pygame.K_w: (0,-1), pygame.K_s: (0,1), pygame.K_d: (1,0)}
 
@@ -41,8 +43,8 @@ def game():
         window.fill(col.BLACK)
         map.update_map(window)
         pac_man.update(window, map.walls,vector)
+        blinky.update(window, map.walls, keys, pac_man)
        
-
         i=pac_man.form.collidelist(map.points)
         j=pac_man.form.collidelist(map.powers)
 

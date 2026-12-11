@@ -9,6 +9,10 @@ class Config:
 
     #FPS
     FPS=60
+
     #pac-man
-    PACMAN_SPEED=4
+    PACMAN_SPEED=5
+
+    #ghost
+    GHOSTS_SPEED=4
 
