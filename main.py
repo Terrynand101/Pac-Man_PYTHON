@@ -5,6 +5,7 @@ from map import GameMap
 from pacman import PacMan
 import random
 from ghost import Ghost, Blinky, Pinky
+from collections import deque
 
 def game():
 
@@ -15,7 +16,12 @@ def game():
     sounds=[pygame.mixer.Sound('10-Munch-1.wav'), pygame.mixer.Sound('11-Munch-2.wav')]
     fear_sound=pygame.mixer.Sound('medo.mp3')
     death=pygame.mixer.Sound('fail.mp3')
+    eat=pygame.mixer.Sound('eat.mp3')
+    victory=pygame.mixer.Sound('victory.mp3')
     sound_number=0
+    fear_time=5000
+    inicial_fear_time=None
+    
    
    
     window=pygame.display.set_mode(cg.SCREEN_SIZE)
@@ -46,38 +52,59 @@ def game():
 
         window.fill(col.BLACK)
         map.update_map(window)
-        if not pac_man.dead:
+        if not pac_man.dead and not pac_man.victory:
+        
             pac_man.update(window, map.walls,vector)
-            blinky.update(window, map.walls, keys, pac_man)
-            pinky.update(window, map.walls, keys, pac_man)
+
+            for ghost in ghosts[:]:
+                
+                ghost.update(window, map.walls, keys, pac_man)
         
 
-            for ghost in ghosts:
-                
-                i=pac_man.form.collidelist(map.points)
-                j=pac_man.form.collidelist(map.powers)
-
                 if pac_man.form.inflate(-16,-16).colliderect(ghost.form):
-                    pygame.mixer.music.set_volume(0.0)
-                    death.play()
-                    pac_man.dead=True
+                    if Ghost.fear:
+                        eat.play()
+                        pac_man.score+=200*pac_man.factor
+                        pac_man.factor*=2
+                        ghosts.remove(ghost)
+                    else:
+                        pygame.mixer.music.set_volume(0.0)
+                        death.play()
+                        pac_man.dead=True
 
+            i, j = pac_man.form.collidelist(map.points), pac_man.form.collidelist(map.powers)
+
+            if i>=0:
+           
                 if(pac_man.form.colliderect(map.points[i])):
                     sounds[sound_number%2].play()
                     sound_number+=1
                     pac_man.score+=10
                     map.points.pop(i)
 
+            if j>=0:
+
                 if(pac_man.form.colliderect(map.powers[j])):
-                    sounds[sound_number%2].play()
+                    print(len(map.powers))
                     fear_sound.play()
                     pac_man.score+=50
                     map.powers.pop(j)
                     Ghost.fear=True
-                    
+                    pac_man.factor=1
+                    inicial_fear_time=pygame.time.get_ticks()
 
+                last_fear_time=pygame.time.get_ticks()
 
-        
+                if Ghost.fear:
+                    if last_fear_time - inicial_fear_time >= fear_time:
+                        Ghost.fear=False
+
+            if not map.points and not map.powers:
+                pygame.mixer.music.set_volume(0.0)
+                victory.play()
+                pac_man.victory=True
+                
+                
         window.blit(font.render(f'{pac_man.score}', True, col.WHITE), [35,15])
         clock.tick(cg.FPS)
 

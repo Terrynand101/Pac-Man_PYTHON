@@ -9,8 +9,8 @@ class Ghost:
     fear=False
 
     def __init__(self):
-        self.form=pygame.Rect(cg.WIDTH//2-cg.SIZE//2, 400, cg.SIZE, cg.SIZE)
         self.direction=(1,0)
+        self.speed=cg.GHOSTS_SPEED
 
     def aligned(self):
         return self.form.x%cg.SIZE==0 and self.form.y%cg.SIZE==0
@@ -31,13 +31,15 @@ class Ghost:
         return min(options)[1]
     
     def move(self):
-        self.form.x+=self.direction[0]*cg.GHOSTS_SPEED
-        self.form.y+=self.direction[1]*cg.GHOSTS_SPEED
+        self.form.x+=self.direction[0]*self.speed
+        self.form.y+=self.direction[1]*self.speed
 
 class Blinky(Ghost):
     def __init__(self):
         super().__init__()
+        self.form=pygame.Rect(cg.WIDTH//2-cg.SIZE//2+40, 400, cg.SIZE, cg.SIZE)
         self.aim=0
+        self.name='blinky'
 
     def update(self, window, walls, keys, pac_man):
         dx,dy=self.direction
@@ -51,7 +53,9 @@ class Blinky(Ghost):
 class Pinky(Ghost):
     def __init__(self):
         super().__init__()
+        self.form=pygame.Rect(cg.WIDTH//2-cg.SIZE//2-40, 400, cg.SIZE, cg.SIZE)
         self.aim=4
+        self.name='pinky'
 
     def update(self, window, walls, keys, pac_man):
         dx,dy=self.direction

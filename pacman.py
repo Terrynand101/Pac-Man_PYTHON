@@ -10,6 +10,8 @@ class PacMan:
         self.direction=(-1,0)
         self.score=0
         self.dead=False
+        self.victory=False
+        self.factor=1
 
     def free(self, walls, w):
         future_pos=self.form.move(w[0]*cg.SIZE, w[1]*cg.SIZE)
@@ -25,7 +27,6 @@ class PacMan:
     def update(self, window, walls, vector):
 
       
-
         if self.aligned() and self.free(walls, vector):
                 self.direction=vector
         if not self.aligned() or self.free(walls, self.direction):

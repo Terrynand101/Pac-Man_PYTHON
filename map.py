@@ -42,9 +42,9 @@ class GameMap:
           for wall in self.walls:
                pygame.draw.rect(window, col.BLUE, wall)
           
-          for point in self.points:
+          for point in self.points[:]:
                pygame.draw.rect(window, col.WHITE, point)
 
-          for power in self.powers:
+          for power in self.powers[:]:
                pygame.draw.ellipse(window, col.WHITE, power)
 
