@@ -10,7 +10,11 @@ class Ghost:
 
     def __init__(self):
         self.direction=(0,0)
-        self.speed=cg.GHOSTS_SPEED
+        self.speed=cg.GHOSTS_SPEED 
+
+    def change_speed(self):
+        if self.aligned():
+            self.speed=cg.GHOSTS_SPEED if not Ghost.fear else cg.GHOSTS_SPEED//2
 
     def aligned(self):
         return self.form.x%cg.SIZE==0 and self.form.y%cg.SIZE==0
@@ -61,6 +65,7 @@ class Blinky(Ghost):
             if self.aligned():
                 self.direction=self.choose_with_fear(walls, keys)
 
+        self.change_speed()
         self.move()
         pygame.draw.rect(window, col.RED if not Ghost.fear else col.LIGHT_BLUE, self.form)
 
@@ -81,6 +86,7 @@ class Pinky(Ghost):
             if self.aligned():
                 self.direction=self.choose_with_fear(walls, keys)
 
+        self.change_speed()
         self.move()
         pygame.draw.rect(window, col.PINK if not Ghost.fear else col.LIGHT_BLUE, self.form)
 
