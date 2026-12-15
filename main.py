@@ -93,11 +93,11 @@ def game():
                     pac_man.factor=1
                     inicial_fear_time=pygame.time.get_ticks()
 
-                last_fear_time=pygame.time.get_ticks()
+            last_fear_time=pygame.time.get_ticks()
 
-                if Ghost.fear:
-                    if last_fear_time - inicial_fear_time >= fear_time:
-                        Ghost.fear=False
+            if Ghost.fear:
+                if last_fear_time - inicial_fear_time >= fear_time:
+                    Ghost.fear=False
 
             if not map.points and not map.powers:
                 pygame.mixer.music.set_volume(0.0)

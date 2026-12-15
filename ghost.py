@@ -37,7 +37,7 @@ class Ghost:
 class Blinky(Ghost):
     def __init__(self):
         super().__init__()
-        self.form=pygame.Rect(cg.WIDTH//2-cg.SIZE//2+40, 400, cg.SIZE, cg.SIZE)
+        self.form=pygame.Rect(cg.SIZE, cg.SIZE*2, cg.SIZE, cg.SIZE)
         self.aim=0
         self.name='blinky'
 
@@ -53,7 +53,7 @@ class Blinky(Ghost):
 class Pinky(Ghost):
     def __init__(self):
         super().__init__()
-        self.form=pygame.Rect(cg.WIDTH//2-cg.SIZE//2-40, 400, cg.SIZE, cg.SIZE)
+        self.form=pygame.Rect(1200, cg.SIZE*2, cg.SIZE, cg.SIZE)
         self.aim=4
         self.name='pinky'
 
