@@ -1,5 +1,6 @@
 class Color:
     BLUE=(0,0,200)
+    LIGHT_BLUE=(0,20,255)
     BLACK=(0,0,0)
     WHITE=(255,255,255)
     YELLOW=(255,255,0)

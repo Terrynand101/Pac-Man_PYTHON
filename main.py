@@ -85,7 +85,9 @@ def game():
             if j>=0:
 
                 if(pac_man.form.colliderect(map.powers[j])):
-                    print(len(map.powers))
+                    for ghost in ghosts[:]:
+                        ghost.speed=cg.GHOSTS_SPEED//2
+                        ghost.direction=(-ghost.direction[0], -ghost.direction[1])
                     fear_sound.play()
                     pac_man.score+=50
                     map.powers.pop(j)
@@ -98,6 +100,8 @@ def game():
             if Ghost.fear:
                 if last_fear_time - inicial_fear_time >= fear_time:
                     Ghost.fear=False
+                    for ghost in ghosts[:]:
+                        ghost.speed=cg.GHOSTS_SPEED
 
             if not map.points and not map.powers:
                 pygame.mixer.music.set_volume(0.0)

@@ -9,7 +9,7 @@ class Ghost:
     fear=False
 
     def __init__(self):
-        self.direction=(1,0)
+        self.direction=(0,0)
         self.speed=cg.GHOSTS_SPEED
 
     def aligned(self):
@@ -18,6 +18,16 @@ class Ghost:
     def free(self, walls, w):
         future_pos=self.form.move(w[0]*cg.SIZE, w[1]*cg.SIZE)
         return future_pos.collidelist(walls) < 0
+
+    def choose_with_fear(self, walls, keys):
+        options=[]
+    
+        for u in keys.values():
+            if u!=(-self.direction[0], -self.direction[1]) and self.free(walls, u):
+                options.append(u)
+    
+        return random.choice(options)
+        
     
     def choose(self, walls, keys, pac_man):
         options=[]
@@ -43,12 +53,16 @@ class Blinky(Ghost):
 
     def update(self, window, walls, keys, pac_man):
         dx,dy=self.direction
-        if self.aligned():
-            pac=pac_man.form.move(dx*cg.SIZE*self.aim,dy*cg.SIZE*self.aim)
-            self.direction=self.choose(walls, keys, pac.center)
+        if not Ghost.fear:
+            if self.aligned():
+                pac=pac_man.form.move(dx*cg.SIZE*self.aim,dy*cg.SIZE*self.aim)
+                self.direction=self.choose(walls, keys, pac.center)
+        else:
+            if self.aligned():
+                self.direction=self.choose_with_fear(walls, keys)
 
         self.move()
-        pygame.draw.rect(window, col.RED if not Ghost.fear else col.BLUE, self.form)
+        pygame.draw.rect(window, col.RED if not Ghost.fear else col.LIGHT_BLUE, self.form)
 
 class Pinky(Ghost):
     def __init__(self):
@@ -59,12 +73,16 @@ class Pinky(Ghost):
 
     def update(self, window, walls, keys, pac_man):
         dx,dy=self.direction
-        if self.aligned():
-            pac=pac_man.form.move(dx*cg.SIZE*self.aim,dy*cg.SIZE*self.aim)
-            self.direction=self.choose(walls, keys, pac.center)
+        if not Ghost.fear:
+            if self.aligned():
+                pac=pac_man.form.move(dx*cg.SIZE*self.aim,dy*cg.SIZE*self.aim)
+                self.direction=self.choose(walls, keys, pac.center)
+        else:
+            if self.aligned():
+                self.direction=self.choose_with_fear(walls, keys)
 
         self.move()
-        pygame.draw.rect(window, col.PINK if not Ghost.fear else col.BLUE, self.form)
+        pygame.draw.rect(window, col.PINK if not Ghost.fear else col.LIGHT_BLUE, self.form)
 
         
 
