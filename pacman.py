@@ -43,4 +43,27 @@ class PacMan:
         pygame.draw.ellipse(window, self.color, self.form)
         pygame.draw.polygon(window, col.BLACK, [(cx,cy),p1,p2])
 
+class MenuPacMan(PacMan):
+    def __init__(self):
+        super().__init__()
+        self.form= self.form=pygame.Rect(cg.WIDTH, 520, cg.SIZE*2, cg.SIZE*2)
+
+    def update(self, window):
+
+        self.move()
+        
+        dx,dy=self.direction
+        cx,cy=self.form.center
+
+        t=pygame.time.get_ticks()//40%4*16
+        p1=(cx+dx*40-dy*t, cy+dy*40+dx*t)
+        p2=(cx+dx*40+dy*t, cy+dy*40-dx*t)
+
+
+        pygame.draw.ellipse(window, self.color, self.form)
+        pygame.draw.polygon(window, col.BLACK, [(cx,cy),p1,p2])
+     
+
+     
+
         
