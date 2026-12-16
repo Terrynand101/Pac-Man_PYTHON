@@ -31,8 +31,35 @@ class Ghost:
                 options.append(u)
     
         return random.choice(options)
-        
+
+    def choose_clyde(self, walls, keys):
+        options=[]
+            
+        for u in keys.values():
+            if u!=(-self.direction[0], -self.direction[1]) and self.free(walls, u):
+                options.append(u)
     
+        return random.choice(options)
+
+    def choose_inky(self, walls, keys, pac_man, blinky):
+        options=[]
+        for u in keys.values():
+            next=self.form.move(u[0]*cg.SIZE, u[1]*cg.SIZE)
+            if u!=(-self.direction[0], -self.direction[1]) and self.free(walls, u):
+                  
+                  print(pac_man.center, blinky.form.center)#debug
+
+                  x3=2*(pac_man.centerx)-blinky.form.centerx
+                  y3=2*(pac_man.centery)-blinky.form.centery
+
+                  print(f"coordenada alvo: {(x3, y3)}")#debug
+
+                  close=math.dist(next.center, (x3,y3))
+
+                  options.append((close, u))
+                  
+        return min(options)[1]
+
     def choose(self, walls, keys, pac_man):
         options=[]
 
@@ -72,7 +99,7 @@ class Blinky(Ghost):
 class Pinky(Ghost):
     def __init__(self):
         super().__init__()
-        self.form=pygame.Rect(1200, cg.SIZE*2, cg.SIZE, cg.SIZE)
+        self.form=pygame.Rect(cg.SIZE*30, cg.SIZE*2, cg.SIZE, cg.SIZE)
         self.aim=4
         self.name='pinky'
 
@@ -89,6 +116,49 @@ class Pinky(Ghost):
         self.change_speed()
         self.move()
         pygame.draw.rect(window, col.PINK if not Ghost.fear else col.LIGHT_BLUE, self.form)
+
+class Inky(Ghost):
+    def __init__(self):
+        super().__init__()
+        self.form=pygame.Rect(cg.SIZE, cg.SIZE*14, cg.SIZE, cg.SIZE)
+        self.aim=2
+        self.name='inky'
+
+    def update(self, window, walls, keys, pac_man, blinky):
+            dx,dy=self.direction
+            if not Ghost.fear:
+                if self.aligned():
+                    pac=pac_man.form.move(dx*cg.SIZE*self.aim,dy*cg.SIZE*self.aim)
+                    self.direction=self.choose_inky(walls, keys, pac, blinky)
+            else:
+                if self.aligned():
+                    self.direction=self.choose_with_fear(walls, keys)
+
+            self.change_speed()
+            self.move()
+            pygame.draw.rect(window, col.CYAN if not Ghost.fear else col.LIGHT_BLUE, self.form)
+
+class Clyde(Ghost):
+    def __init__(self):
+        super().__init__()
+        self.form=pygame.Rect(cg.SIZE*30, cg.SIZE*14, cg.SIZE, cg.SIZE)
+        self.name='clyde'
+
+    def update(self, window, walls, keys):
+
+        if not Ghost.fear:
+            if self.aligned():
+                self.direction=self.choose_clyde(walls, keys)
+        else:
+            if self.aligned():
+                self.direction=self.choose_with_fear(walls, keys)
+
+        self.change_speed()
+        self.move()
+        pygame.draw.rect(window, col.ORANGE if not Ghost.fear else col.LIGHT_BLUE, self.form)
+
+
+
 
         
 

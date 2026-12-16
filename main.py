@@ -4,7 +4,7 @@ from colors import Color as col
 from map import GameMap 
 from pacman import PacMan
 import random
-from ghost import Ghost, Blinky, Pinky
+from ghost import Ghost, Blinky, Pinky, Inky, Clyde
 from collections import deque
 
 def game():
@@ -33,8 +33,10 @@ def game():
     pac_man=PacMan()
     blinky=Blinky()
     pinky=Pinky()
+    inky=Inky()
+    clyde=Clyde()
 
-    ghosts=[blinky, pinky]
+    ghosts=[blinky, pinky, inky, clyde]
 
     keys={pygame.K_a:(-1,0), pygame.K_w: (0,-1), pygame.K_s: (0,1), pygame.K_d: (1,0)}
 
@@ -57,8 +59,13 @@ def game():
             pac_man.update(window, map.walls, vector)
 
             for ghost in ghosts[:]:
-                
-                ghost.update(window, map.walls, keys, pac_man)
+
+                if ghost.name in ['inky']:
+                    ghost.update(window, map.walls, keys, pac_man, blinky)
+                elif ghost.name in ['clyde']:
+                    ghost.update(window, map.walls, keys)
+                else:
+                    ghost.update(window, map.walls, keys, pac_man)
         
 
                 if pac_man.form.inflate(-16,-16).colliderect(ghost.form):
