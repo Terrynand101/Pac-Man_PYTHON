@@ -2,10 +2,11 @@ import pygame
 from config import Config as cg
 from colors import Color as col
 from map import GameMap 
-from pacman import PacMan
+from pacman import PacMan, LivesPacMan
 import random
 from ghost import Ghost, Blinky, Pinky, Inky, Clyde
 from menu import Menu
+
 
 def game():
 
@@ -25,10 +26,11 @@ def game():
     sound_number=0
     fear_time=5000
     start_time=4500
+    score_time=2000
     inicial_fear_time=None
+
+    last_eat_time=pygame.time.get_ticks()
     
-   
-   
     window=pygame.display.set_mode(cg.SCREEN_SIZE)
     pygame.display.set_caption('Pac-Man Simulation')
     clock=pygame.time.Clock()
@@ -43,6 +45,9 @@ def game():
     inky=Inky()
     clyde=Clyde()
 
+    lives=[LivesPacMan(cg.SIZE), LivesPacMan(cg.SIZE*2), LivesPacMan(cg.SIZE*3)]
+
+    eaten_ghosts=[]
     ghosts=[blinky, pinky, inky, clyde]
 
     keys={pygame.K_a:(-1,0), pygame.K_w: (0,-1), pygame.K_s: (0,1), pygame.K_d: (1,0)}
@@ -69,13 +74,24 @@ def game():
             map.update_map(window)
             if not pac_man.dead and not pac_man.victory:
 
-                actual_start_time=pygame.time.get_ticks()
+                now=pygame.time.get_ticks()
 
-                if actual_start_time - last_start_time >= start_time:
-                    
+                for live in lives:
+                    live.draw(window)
+
+                if now - last_start_time >= start_time:
+                    if len(lives)==3:
+                        lives.pop()
+
                     pygame.mixer.music.set_volume(2)
             
                     pac_man.update(window, map.walls, vector)
+
+                    for ghost in eaten_ghosts[:]:
+                        ghost.return_to_spawn(map.walls, keys, ghost.x, ghost.y)
+                        if not ghost.eaten:
+                            ghosts.append(ghost)
+                            eaten_ghosts.remove(ghost)
 
                     for ghost in ghosts[:]:
 
@@ -86,17 +102,29 @@ def game():
                         else:
                             ghost.update(window, map.walls, keys, pac_man)
                 
-
-                        if pac_man.form.inflate(-16,-16).colliderect(ghost.form):
+                    
+                        if pac_man.form.inflate(-64,-64).colliderect(ghost.form):
+                            
                             if Ghost.fear:
+                                cx, cy=pac_man.form.center
+                                last_eat_time=pygame.time.get_ticks()
                                 eat.play()
                                 pac_man.score+=200*pac_man.factor
                                 pac_man.factor*=2
+                                eaten_ghosts.append(ghost)
                                 ghosts.remove(ghost)
+                                ghost.eaten=True
+                               
+                               
                             else:
                                 pygame.mixer.music.set_volume(0.0)
                                 death.play()
                                 pac_man.dead=True
+
+
+                        if (now - last_eat_time <= score_time) and Ghost.fear:
+                            window.blit(font.render(f'{200*(pac_man.factor//2)}', True, col.WHITE), [cx, cy])
+
 
                     i, j = pac_man.form.collidelist(map.points), pac_man.form.collidelist(map.powers)
 
@@ -120,10 +148,8 @@ def game():
                             pac_man.factor=1
                             inicial_fear_time=pygame.time.get_ticks()
 
-                    last_fear_time=pygame.time.get_ticks()
-
                     if Ghost.fear:
-                        if last_fear_time - inicial_fear_time >= fear_time:
+                        if now - inicial_fear_time >= fear_time:
                             Ghost.fear=False
 
                     if not map.points and not map.powers:

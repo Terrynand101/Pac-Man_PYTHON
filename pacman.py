@@ -11,7 +11,19 @@ class PacMan:
         self.score=0
         self.dead=False
         self.victory=False
+        self.lives=3
         self.factor=1
+
+    def draw_pac(self,window, t, a=20):
+
+        dx,dy=self.direction
+        cx,cy=self.form.center
+         
+        p1=(cx+dx*a-dy*t, cy+dy*a+dx*t)
+        p2=(cx+dx*a+dy*t, cy+dy*a-dx*t)
+
+        pygame.draw.ellipse(window, self.color, self.form)
+        pygame.draw.polygon(window, col.BLACK, [(cx,cy),p1,p2])
 
     def free(self, walls, w):
         future_pos=self.form.move(w[0]*cg.SIZE, w[1]*cg.SIZE)
@@ -32,16 +44,9 @@ class PacMan:
         if not self.aligned() or self.free(walls, self.direction):
                 self.move()
 
-        dx,dy=self.direction
-        cx,cy=self.form.center
-
         t=pygame.time.get_ticks()//40%3*8
-        p1=(cx+dx*20-dy*t, cy+dy*20+dx*t)
-        p2=(cx+dx*20+dy*t, cy+dy*20-dx*t)
+        self.draw_pac(window, t)
 
-
-        pygame.draw.ellipse(window, self.color, self.form)
-        pygame.draw.polygon(window, col.BLACK, [(cx,cy),p1,p2])
 
 class MenuPacMan(PacMan):
     def __init__(self):
@@ -51,18 +56,19 @@ class MenuPacMan(PacMan):
     def update(self, window):
 
         self.move()
-        
-        dx,dy=self.direction
-        cx,cy=self.form.center
-
         t=pygame.time.get_ticks()//40%4*16
-        p1=(cx+dx*40-dy*t, cy+dy*40+dx*t)
-        p2=(cx+dx*40+dy*t, cy+dy*40-dx*t)
+        self.draw_pac(window, t, 40)
 
+class LivesPacMan(PacMan):
+    def __init__(self, L):
+        super().__init__()
+        self.form=pygame.Rect(L, 660, cg.SIZE-10, cg.SIZE-10)
+        self.direction=(1,0)
 
-        pygame.draw.ellipse(window, self.color, self.form)
-        pygame.draw.polygon(window, col.BLACK, [(cx,cy),p1,p2])
-     
+    def draw(self, window):
+
+        self.draw_pac(window, t=16)
+    
 
      
 
