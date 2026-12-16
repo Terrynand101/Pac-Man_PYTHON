@@ -5,7 +5,6 @@ from map import GameMap
 from pacman import PacMan
 import random
 from ghost import Ghost, Blinky, Pinky, Inky, Clyde
-from collections import deque
 
 def game():
 

@@ -35,7 +35,6 @@ class GameMap:
                     if c=='#': self.walls.append(r)
                     elif c=='.': self.points.append(r.inflate(-34,-34))
                     elif c=='@': self.powers.append(r.inflate(-20,-20))
-                    #elif c=='*': self.walls.append(pygame.Rect(x*self.S, y*self.S+self.S, self.S, self.S//2))
                                
                   
      def update_map(self, window):
