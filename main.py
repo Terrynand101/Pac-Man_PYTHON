@@ -12,6 +12,7 @@ def game():
 
     pygame.init()
     font = pygame.font.SysFont('consolas', 25)
+    game_over_font = pygame.font.SysFont('arial', 100)
     pygame.mixer.music.load('sirene.mp3')
     pygame.mixer.music.play(-1)
     pygame.mixer.music.set_volume(0.0)
@@ -23,11 +24,14 @@ def game():
     eat=pygame.mixer.Sound('eat.mp3')
     victory=pygame.mixer.Sound('victory.mp3')
     start=pygame.mixer.Sound('start.mp3')
+    back=pygame.mixer.Sound('back.mp3')
     sound_number=0
     fear_time=5000
     start_time=4500
     score_time=2000
     inicial_fear_time=None
+
+    go=True
 
     last_eat_time=pygame.time.get_ticks()
     
@@ -37,28 +41,33 @@ def game():
 
     menu=Menu(window, clock)
 
-    map=GameMap(cg.SIZE)
-    map.generate_map()
-    pac_man=PacMan()
-    blinky=Blinky()
-    pinky=Pinky()
-    inky=Inky()
-    clyde=Clyde()
-
-    lives=[LivesPacMan(cg.SIZE), LivesPacMan(cg.SIZE*2), LivesPacMan(cg.SIZE*3)]
-
-    eaten_ghosts=[]
-    ghosts=[blinky, pinky, inky, clyde]
-
     keys={pygame.K_a:(-1,0), pygame.K_w: (0,-1), pygame.K_s: (0,1), pygame.K_d: (1,0)}
 
     vector=(-1,0)
     run=True
 
     while run:
-       
-        menu.run()
-        start.play()
+
+
+        if go:
+
+            map=GameMap(cg.SIZE)
+            map.generate_map()
+            pac_man=PacMan()
+            blinky=Blinky()
+            pinky=Pinky()
+            inky=Inky()
+            clyde=Clyde()
+        
+            lives=[LivesPacMan(cg.SIZE), LivesPacMan(cg.SIZE*2), LivesPacMan(cg.SIZE*3)]
+        
+            eaten_ghosts=[]
+            ghosts=[blinky, pinky, inky, clyde]
+            go=False
+            menu.run()
+            start.play()
+            
+
         last_start_time=pygame.time.get_ticks()
 
         while run:
@@ -69,10 +78,15 @@ def game():
                 if event.type==pygame.KEYDOWN:
                     if event.key in keys:
                         vector=keys[event.key]
+                    if event.key==pygame.K_ESCAPE and (pac_man.lives==0 or pac_man.victory):
+                        go=True
 
+            if go: break
+                        
             window.fill(col.BLACK)
             map.update_map(window)
-            if not pac_man.dead and not pac_man.victory:
+
+            if pac_man.lives>0 and not pac_man.victory:
 
                 now=pygame.time.get_ticks()
 
@@ -80,10 +94,13 @@ def game():
                     live.draw(window)
 
                 if now - last_start_time >= start_time:
-                    if len(lives)==3:
+                    if len(lives)==pac_man.lives:
                         lives.pop()
 
-                    pygame.mixer.music.set_volume(2)
+                    if len(eaten_ghosts)>0 and Ghost.fear:
+                        pygame.mixer.music.set_volume(0)
+                    elif len(eaten_ghosts)==0 or not Ghost.fear:
+                        pygame.mixer.music.set_volume(1)
             
                     pac_man.update(window, map.walls, vector)
 
@@ -105,7 +122,7 @@ def game():
                     
                         if pac_man.form.inflate(-64,-64).colliderect(ghost.form):
                             
-                            if Ghost.fear:
+                            if ghost.fear:
                                 cx, cy=pac_man.form.center
                                 last_eat_time=pygame.time.get_ticks()
                                 eat.play()
@@ -114,15 +131,14 @@ def game():
                                 eaten_ghosts.append(ghost)
                                 ghosts.remove(ghost)
                                 ghost.eaten=True
-                               
-                               
+                        
                             else:
                                 pygame.mixer.music.set_volume(0.0)
                                 death.play()
                                 pac_man.dead=True
 
 
-                        if (now - last_eat_time <= score_time) and Ghost.fear:
+                        if (now - last_eat_time <= score_time):
                             window.blit(font.render(f'{200*(pac_man.factor//2)}', True, col.WHITE), [cx, cy])
 
 
@@ -141,6 +157,7 @@ def game():
                         if(pac_man.form.colliderect(map.powers[j])):
                             for ghost in ghosts:
                                 ghost.direction=(-ghost.direction[0], -ghost.direction[1])
+                                ghost.fear=True
                             fear_sound.play()
                             pac_man.score+=50
                             map.powers.pop(j)
@@ -150,16 +167,49 @@ def game():
 
                     if Ghost.fear:
                         if now - inicial_fear_time >= fear_time:
-                            Ghost.fear=False
+                            for ghost in ghosts[:]:
+                                ghost.fear=False
 
                     if not map.points and not map.powers:
                         pygame.mixer.music.set_volume(0.0)
                         victory.play()
                         pac_man.victory=True
-                        
-                        
-                window.blit(font.render(f'{pac_man.score}', True, col.WHITE), [35,15])
-                clock.tick(cg.FPS)
+
+                    if pac_man.dead: 
+                        pac_man.dead=False
+                        pac_man.form.x=cg.WIDTH//2-cg.SIZE//2
+                        pac_man.form.y=520
+                        pac_man.lives-=1
+                        pac_man.direction=(-1,0)
+                        Ghost.fear=False
+                        ghosts.clear()
+                        eaten_ghosts.clear()
+                        ghosts=[blinky, pinky, inky, clyde]
+                        eaten_ghosts=[]
+                        for ghost in ghosts[:]:
+                            ghost.form.x=ghost.x
+                            ghost.form.y=ghost.y
+                            ghost.fear=False
+                            ghost.eaten=False
+                            
+
+                        break
+            
+
+            elif pac_man.lives==0:
+                game_over = game_over_font.render("GAME OVER", True, col.RED)
+                game_over_rect = game_over.get_rect(center=(cg.WIDTH//2, cg.HEIGHT//2))
+
+                window.blit(game_over, game_over_rect)
+
+            elif pac_man.victory:
+                victory = game_over_font.render("VICTORY", True, col.YELLOW)
+                victory_rect = victory.get_rect(center=(cg.WIDTH//2, cg.HEIGHT//2))
+
+                window.blit(victory, victory_rect)
+
+            window.blit(font.render(f'{pac_man.score}', True, col.WHITE), [35,15])
+            clock.tick(cg.FPS)
 
             pygame.display.flip()
 
