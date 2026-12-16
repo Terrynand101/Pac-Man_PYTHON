@@ -41,24 +41,48 @@ class Ghost:
     
         return random.choice(options)
 
+   
+
     def choose_inky(self, walls, keys, pac_man, blinky):
         options=[]
+        target=(0,0)
         for u in keys.values():
             next=self.form.move(u[0]*cg.SIZE, u[1]*cg.SIZE)
             if u!=(-self.direction[0], -self.direction[1]) and self.free(walls, u):
                   
-                  print(pac_man.center, blinky.form.center)#debug
+                print(pac_man.center, blinky.form.center)#debug
 
-                  x3=2*(pac_man.centerx)-blinky.form.centerx
-                  y3=2*(pac_man.centery)-blinky.form.centery
+                target=(2*(pac_man.centerx)-blinky.form.centerx, 2*(pac_man.centery)-blinky.form.centery)
 
-                  print(f"coordenada alvo: {(x3, y3)}")#debug
+                print(f"coordenada alvo: {target}")#debug
 
-                  close=math.dist(next.center, (x3,y3))
+                close=math.dist(next.center, target)
 
-                  options.append((close, u))
-                  
+                options.append((close, u))
+
         return min(options)[1]
+
+        
+    def debug(self, walls, keys, pac_man, blinky):
+        options=[]
+        target=(0,0)
+        next=None
+        for u in keys.values():
+            next=self.form.move(u[0]*cg.SIZE, u[1]*cg.SIZE)
+            if u!=(-self.direction[0], -self.direction[1]) and self.free(walls, u):
+                  
+                print(pac_man.center, blinky.form.center)#debug
+
+                target=(2*(pac_man.centerx)-blinky.form.centerx, 2*(pac_man.centery)-blinky.form.centery)
+
+                print(f"coordenada alvo: {target}")#debug
+
+                close=math.dist(next.center, target)
+
+                options.append((close, u))
+        
+                  
+        return next.center, target
 
     def choose(self, walls, keys, pac_man):
         options=[]
@@ -125,18 +149,20 @@ class Inky(Ghost):
         self.name='inky'
 
     def update(self, window, walls, keys, pac_man, blinky):
-            dx,dy=self.direction
-            if not Ghost.fear:
-                if self.aligned():
-                    pac=pac_man.form.move(dx*cg.SIZE*self.aim,dy*cg.SIZE*self.aim)
-                    self.direction=self.choose_inky(walls, keys, pac, blinky)
-            else:
-                if self.aligned():
-                    self.direction=self.choose_with_fear(walls, keys)
+        dx,dy=self.direction
+        if not Ghost.fear:
+            a, b=self.debug(walls, keys, pac_man.form.move(dx*cg.SIZE*self.aim,dy*cg.SIZE*self.aim), blinky)
+            pygame.draw.line(window, col.RED, a, b, 2)
+            if self.aligned():
+                pac=pac_man.form.move(dx*cg.SIZE*self.aim,dy*cg.SIZE*self.aim)
+                self.direction=self.choose_inky(walls, keys, pac, blinky)
+        else:
+            if self.aligned():
+                self.direction=self.choose_with_fear(walls, keys)
 
-            self.change_speed()
-            self.move()
-            pygame.draw.rect(window, col.CYAN if not Ghost.fear else col.LIGHT_BLUE, self.form)
+        self.change_speed()
+        self.move()
+        pygame.draw.rect(window, col.CYAN if not Ghost.fear else col.LIGHT_BLUE, self.form)
 
 class Clyde(Ghost):
     def __init__(self):
