@@ -54,10 +54,10 @@ def game():
             map=GameMap(cg.SIZE)
             map.generate_map()
             pac_man=PacMan()
-            blinky=Blinky()
-            pinky=Pinky()
-            inky=Inky()
-            clyde=Clyde()
+            blinky=Blinky('blinky', col.RED)
+            pinky=Pinky('pinky', col.PINK)
+            inky=Inky('inky', col.CYAN)
+            clyde=Clyde('clyde', col.ORANGE)
         
             lives=[LivesPacMan(cg.SIZE), LivesPacMan(cg.SIZE*2), LivesPacMan(cg.SIZE*3)]
         
@@ -120,7 +120,7 @@ def game():
                             ghost.update(window, map.walls, keys, pac_man)
                 
                     
-                        if pac_man.form.inflate(-64,-64).colliderect(ghost.form):
+                        if pac_man.form.inflate(-16,-16).colliderect(ghost.form):
                             
                             if ghost.fear:
                                 cx, cy=pac_man.form.center

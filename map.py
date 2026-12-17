@@ -26,7 +26,14 @@ class GameMap:
               "#............######............#",
               "################################"
           ]
-     
+
+     def create_security_walls(self):
+          self.walls.extend([
+          pygame.Rect(1280, 360, self.S, self.S),
+          pygame.Rect(1280, 440, self.S, self.S),
+          pygame.Rect(-40, 360, self.S, self.S),
+          pygame.Rect(-40, 440, self.S, self.S)
+          ])
 
      def generate_map(self):
           for y, line in enumerate(self.map):
@@ -35,6 +42,8 @@ class GameMap:
                     if c=='#': self.walls.append(r)
                     elif c=='.': self.points.append(r.inflate(-34,-34))
                     elif c=='@': self.powers.append(r.inflate(-20,-20))
+
+          self.create_security_walls()
                                
                   
      def update_map(self, window):

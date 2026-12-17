@@ -47,7 +47,8 @@ class PacMan:
 
       
         if self.aligned() and self.free(walls, vector):
-                self.direction=vector
+            self.direction=vector
+
         if not self.aligned() or self.free(walls, self.direction):
                 self.move()
 
