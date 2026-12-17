@@ -20,7 +20,15 @@ class Ghost:
             elif self.eaten: self.speed=cg.GHOSTS_SPEED+1
             else: self.speed=cg.GHOSTS_SPEED
 
-    def return_to_spawn(self, walls, keys, x, y):
+    def teleport(self):
+
+        if self.form.left > 1280:
+            self.form.right=0
+
+        if self.form.right < 0:
+                self.form.left=1280
+
+    def return_to_spawn(self, window, walls, keys, x, y):
         if self.aligned():
             options=[]
            
@@ -36,9 +44,11 @@ class Ghost:
             self.eaten=False
             self.fear=False
             self.speed=cg.GHOSTS_SPEED
+            return 
 
         self.move()
         self.change_speed()
+        pygame.draw.rect(window, col.WHITE, self.form.inflate(-20,-20))
             
 
     def aligned(self):
@@ -138,6 +148,8 @@ class Blinky(Ghost):
                 if self.aligned():
                     self.direction=self.choose_with_fear(walls, keys)
 
+            self.teleport()
+
             self.change_speed()
             self.move()
             if not self.eaten:
@@ -166,6 +178,8 @@ class Pinky(Ghost):
                 if self.aligned():
                     self.direction=self.choose_with_fear(walls, keys)
 
+            self.teleport()
+
             self.change_speed()
             self.move()
 
@@ -189,13 +203,15 @@ class Inky(Ghost):
             dx,dy=pac_man.direction
             if not self.fear:
                 #a=self.debug(walls, keys, pac_man.form.move(dx*cg.SIZE*self.aim,dy*cg.SIZE*self.aim), blinky)
-                #pygame.draw.line(window, col.RED, a, self.form.move(self.direction[0]*cg.SIZE, self.direction[1]*cg.SIZE).center, 4)
+                #ygame.draw.line(window, col.RED, a, self.form.move(self.direction[0]*cg.SIZE, self.direction[1]*cg.SIZE).center, 4)
                 if self.aligned():
                     pac=pac_man.form.move(dx*cg.SIZE*self.aim,dy*cg.SIZE*self.aim)
                     self.direction=self.choose_inky(walls, keys, pac, blinky)
             else:
                 if self.aligned():
                     self.direction=self.choose_with_fear(walls, keys)
+
+            self.teleport()
 
             self.change_speed()
             self.move()
@@ -223,9 +239,12 @@ class Clyde(Ghost):
             if not self.fear:
                 if self.aligned():
                     self.direction=self.choose_clyde(walls, keys)
+
             else:
                 if self.aligned():
                     self.direction=self.choose_with_fear(walls, keys)
+
+            self.teleport()
 
             self.change_speed()
             self.move()

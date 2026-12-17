@@ -105,7 +105,7 @@ def game():
                     pac_man.update(window, map.walls, vector)
 
                     for ghost in eaten_ghosts[:]:
-                        ghost.return_to_spawn(map.walls, keys, ghost.x, ghost.y)
+                        ghost.return_to_spawn(window, map.walls, keys, ghost.x, ghost.y)
                         if not ghost.eaten:
                             ghosts.append(ghost)
                             eaten_ghosts.remove(ghost)

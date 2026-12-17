@@ -14,6 +14,13 @@ class PacMan:
         self.lives=3
         self.factor=1
 
+    def teleport(self):
+        if self.form.left > 1280:
+            self.form.right=0
+
+        if self.form.right < 0:
+                self.form.left=1280
+
     def draw_pac(self,window, t, a=20):
 
         dx,dy=self.direction
@@ -43,6 +50,8 @@ class PacMan:
                 self.direction=vector
         if not self.aligned() or self.free(walls, self.direction):
                 self.move()
+
+        self.teleport()
 
         t=pygame.time.get_ticks()//40%3*8
         self.draw_pac(window, t)
