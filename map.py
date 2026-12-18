@@ -17,17 +17,18 @@ class GameMap:
               "#.##.#####.#.##.###.####.#.@...#",
               "#............#...........#.#.#.#",
               "#.##.###.#.#.#.####.#.##.......#",
-              "#.##.###...#........#.##.#####.#",
+              "#.##.###...#...  ...#.##.#####.#",
               "#.##.#####.#.######.#.##.#####.#",
               " .##........................... ",
               "#.##.#####.#.######.##########.#",
               "#....#....@#.######............#",
-              "#.##.#.#####...  ...#.########.#",
+              "#.##.#.#####.      .#.########.#",
               "#............######............#",
               "################################"
           ]
 
      def create_security_walls(self):
+
           self.walls.extend([
           pygame.Rect(1280, 360, self.S, self.S),
           pygame.Rect(1280, 440, self.S, self.S),
@@ -48,7 +49,7 @@ class GameMap:
                   
      def update_map(self, window):
           for wall in self.walls:
-               pygame.draw.rect(window, col.BLUE, wall)
+               pygame.draw.rect(window, "#00E92F", wall)
           
           for point in self.points[:]:
                pygame.draw.rect(window, col.WHITE, point)
