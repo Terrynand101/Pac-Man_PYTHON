@@ -9,3 +9,4 @@ class Color:
     RED=(255,0,0)
     ORANGE=(255,165,0)
     PINK=(255,181,192)
+    GREEN="#00E92F"

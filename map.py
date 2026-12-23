@@ -9,6 +9,8 @@ class GameMap:
           self.points=[]
           self.powers=[]
           self.S=S
+          self.color=col.BLUE
+          self.color_points=col.WHITE
           self.map = [
               "################################",
               "#............#....#............#",
@@ -49,11 +51,11 @@ class GameMap:
                   
      def update_map(self, window):
           for wall in self.walls:
-               pygame.draw.rect(window, "#00E92F", wall)
+               pygame.draw.rect(window, self.color, wall)
           
           for point in self.points[:]:
-               pygame.draw.rect(window, col.WHITE, point)
+               pygame.draw.rect(window, self.color_points, point)
 
           for power in self.powers[:]:
-               pygame.draw.ellipse(window, col.WHITE, power)
+               pygame.draw.ellipse(window, self.color_points, power)
 

@@ -194,7 +194,7 @@ class Inky(Ghost):
             dx,dy=pac_man.direction
             if not self.fear:
                 #a=self.debug(walls, keys, pac_man.form.move(dx*cg.SIZE*self.aim,dy*cg.SIZE*self.aim), blinky)
-                #ygame.draw.line(window, col.RED, a, self.form.move(self.direction[0]*cg.SIZE, self.direction[1]*cg.SIZE).center, 4)
+                #pygame.draw.line(window, col.RED, a, self.form.move(self.direction[0]*cg.SIZE, self.direction[1]*cg.SIZE).center, 4)
                 if self.aligned():
                     pac=pac_man.form.move(dx*cg.SIZE*self.aim,dy*cg.SIZE*self.aim)
                     self.direction=self.choose_inky(walls, keys, pac, blinky)

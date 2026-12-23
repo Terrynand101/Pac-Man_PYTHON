@@ -21,6 +21,7 @@ class PacMan:
         if self.form.right < 0:
                 self.form.left=1280
 
+
     def draw_pac(self,window, t, a=20):
 
         dx,dy=self.direction
@@ -55,7 +56,10 @@ class PacMan:
         self.teleport()
 
         t=pygame.time.get_ticks()//40%3*8
+       
         self.draw_pac(window, t)
+       
+          
 
 
 class MenuPacMan(PacMan):
@@ -67,6 +71,7 @@ class MenuPacMan(PacMan):
 
         self.move()
         t=pygame.time.get_ticks()//40%4*16
+        
         self.draw_pac(window, t, 40)
 
 class LivesPacMan(PacMan):

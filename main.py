@@ -8,6 +8,7 @@ from ghost import Ghost, Blinky, Pinky, Inky, Clyde
 from menu import Menu
 
 
+
 def game():
 
     pygame.init()
@@ -25,15 +26,14 @@ def game():
     victory=pygame.mixer.Sound('victory.mp3')
     start=pygame.mixer.Sound('start.mp3')
     back=pygame.mixer.Sound('back.mp3')
-    sound_number=0
+
     fear_time=5000
     start_time=4500
-    score_time=2000
+    score_time=cg.FPS*1 #frames
     inicial_fear_time=None
 
     go=True
 
-    last_eat_time=pygame.time.get_ticks()
     
     window=pygame.display.set_mode(cg.SCREEN_SIZE)
     pygame.display.set_caption('Pac-Man Simulation')
@@ -54,6 +54,7 @@ def game():
             map=GameMap(cg.SIZE)
             map.generate_map()
             pac_man=PacMan()
+            sound_number=0      
             blinky=Blinky('blinky', col.RED)
             pinky=Pinky('pinky', col.PINK)
             inky=Inky('inky', col.CYAN)
@@ -62,6 +63,7 @@ def game():
             lives=[LivesPacMan(cg.SIZE), LivesPacMan(cg.SIZE*2), LivesPacMan(cg.SIZE*3)]
         
             eaten_ghosts=[]
+            ghosts_pontuations=[]
             ghosts=[blinky, pinky, inky, clyde]
             go=False
             menu.run()
@@ -97,9 +99,7 @@ def game():
                     if len(lives)==pac_man.lives:
                         lives.pop()
 
-                    if len(eaten_ghosts)>0 and Ghost.fear:
-                        pygame.mixer.music.set_volume(0)
-                    elif len(eaten_ghosts)==0 or not Ghost.fear:
+                    if len(eaten_ghosts)>0 or not Ghost.fear:
                         pygame.mixer.music.set_volume(1)
             
                     pac_man.update(window, map.walls, vector)
@@ -124,9 +124,9 @@ def game():
                             
                             if ghost.fear:
                                 cx, cy=pac_man.form.center
-                                last_eat_time=pygame.time.get_ticks()
                                 eat.play()
                                 pac_man.score+=200*pac_man.factor
+                                ghosts_pontuations.append([200*pac_man.factor, score_time, cx, cy])
                                 pac_man.factor*=2
                                 eaten_ghosts.append(ghost)
                                 ghosts.remove(ghost)
@@ -135,12 +135,15 @@ def game():
                             else:
                                 pygame.mixer.music.set_volume(0.0)
                                 death.play()
+                                
                                 pac_man.dead=True
 
-
-                        if (now - last_eat_time <= score_time):
-                            window.blit(font.render(f'{200*(pac_man.factor//2)}', True, col.WHITE), [cx, cy])
-
+                    for pontuations in ghosts_pontuations[:]:
+                        if pontuations[1]>0:
+                            window.blit(font.render(f'{pontuations[0]}', True, col.WHITE), [pontuations[2], pontuations[3]])
+                            pontuations[1]-=1
+                        else:
+                            ghosts_pontuations.remove(pontuations)
 
                     i, j = pac_man.form.collidelist(map.points), pac_man.form.collidelist(map.powers)
 
@@ -175,7 +178,7 @@ def game():
                         victory.play()
                         pac_man.victory=True
 
-                    if pac_man.dead: 
+                    if pac_man.dead:
                         pac_man.dead=False
                         pac_man.form.x=cg.WIDTH//2-cg.SIZE//2
                         pac_man.form.y=520
